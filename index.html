@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shinobi Duel • Tic-Tac-Toe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Noto+Serif+JP:wght@500;700;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Shared SVG Gradients -->
+    <svg width="0" height="0" class="svg-defs" aria-hidden="true">
+        <defs>
+            <linearGradient id="logo-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffbe0b"/>
+                <stop offset="50%" stop-color="#ff6b00"/>
+                <stop offset="100%" stop-color="#e63946"/>
+            </linearGradient>
+            <radialGradient id="moon-grad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff595e" stop-opacity="0.95"/>
+                <stop offset="65%" stop-color="#c1121f" stop-opacity="0.7"/>
+                <stop offset="100%" stop-color="#660708" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="grad-rasengan" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#a8f5ff"/>
+                <stop offset="50%" stop-color="#00d4ff"/>
+                <stop offset="100%" stop-color="#0077ff"/>
+            </linearGradient>
+            <linearGradient id="grad-uzumaki" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffd166"/>
+                <stop offset="100%" stop-color="#ff5400"/>
+            </linearGradient>
+            <linearGradient id="grad-sharingan" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff6b6b"/>
+                <stop offset="55%" stop-color="#e63946"/>
+                <stop offset="100%" stop-color="#780000"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <!-- Animated Fullscreen Canvas & Japanese Ambient Layers -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+    <div class="ambient-orb" aria-hidden="true"></div>
+    <div class="pattern-overlay" aria-hidden="true"></div>
+    <div class="kanji-watermark left-mark" aria-hidden="true">忍術決闘</div>
+    <div class="kanji-watermark right-mark" aria-hidden="true">火ノ意志</div>
+
+    <!-- Top Floating Glass Utility Bar -->
+    <nav class="utility-bar" aria-label="Game controls">
+        <button id="theme-toggle" class="glass-pill" type="button" title="Switch Theme">
+            <span class="pill-icon" id="theme-icon">☀</span>
+            <span id="theme-label">Sakura Day</span>
+        </button>
+        <button id="sound-toggle" class="glass-pill" type="button" title="Toggle Sound">
+            <span class="pill-icon" id="sound-icon">🔊</span>
+            <span id="sound-label">SFX On</span>
+        </button>
+        <button id="change-names-btn" class="glass-pill" type="button" title="Change Player Names">
+            <span class="pill-icon">忍</span>
+            <span>Players</span>
+        </button>
+    </nav>
+
+    <!-- 1. Coded Starting Logo Splash Screen -->
+    <section id="splash-screen" class="overlay-screen" aria-label="Shinobi Duel Intro">
+        <div class="splash-content">
+            <div class="logo-stage">
+                <svg class="shinobi-logo-svg" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shinobi Duel Emblem">
+                    <!-- Outer Spinning Chakra Seal Ring -->
+                    <g class="ring-spin-slow">
+                        <circle cx="130" cy="130" r="118" fill="none" stroke="url(#logo-gold-grad)" stroke-width="2" stroke-dasharray="14 8"/>
+                        <circle cx="130" cy="130" r="106" fill="none" stroke="url(#logo-gold-grad)" stroke-width="1.2" opacity="0.55"/>
+                        <circle cx="130" cy="12" r="5" fill="#ffbe0b"/>
+                        <circle cx="248" cy="130" r="5" fill="#e63946"/>
+                        <circle cx="130" cy="248" r="5" fill="#ffbe0b"/>
+                        <circle cx="12" cy="130" r="5" fill="#e63946"/>
+                    </g>
+
+                    <!-- Counter-Spinning Shuriken / Blade Ring -->
+                    <g class="ring-spin-reverse" opacity="0.88">
+                        <path d="M130 28 L142 62 L130 52 L118 62 Z" fill="#e63946"/>
+                        <path d="M232 130 L198 142 L208 130 L198 118 Z" fill="#ff6b00"/>
+                        <path d="M130 232 L118 198 L130 208 L142 198 Z" fill="#e63946"/>
+                        <path d="M28 130 L62 118 L52 130 L62 142 Z" fill="#ff6b00"/>
+                    </g>
+
+                    <!-- Crimson Eclipse Moon Core -->
+                    <circle cx="130" cy="130" r="78" fill="url(#moon-grad)"/>
+                    <circle cx="130" cy="130" r="76" fill="#0e0a16" fill-opacity="0.82" stroke="url(#logo-gold-grad)" stroke-width="3"/>
+
+                    <!-- Torii Silhouette Accent -->
+                    <g fill="#e63946" opacity="0.32">
+                        <rect x="78" y="96" width="104" height="7" rx="3"/>
+                        <rect x="88" y="110" width="84" height="5" rx="2"/>
+                        <rect x="94" y="102" width="7" height="62" rx="2"/>
+                        <rect x="159" y="102" width="7" height="62" rx="2"/>
+                    </g>
+
+                    <!-- Coded Stylized Leaf-Spiral Crest -->
+                    <g class="crest-pulse" fill="none" stroke="url(#logo-gold-grad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M130 130
+                                 m -4 0
+                                 a 4 4 0 1 0 8 0
+                                 a 11 11 0 1 0 -22 0
+                                 a 20 20 0 1 0 40 0
+                                 a 29 29 0 1 0 -58 0
+                                 c 0 26 26 42 52 38"/>
+                        <path d="M159 102 L182 84 L164 118"/>
+                        <path d="M98 148 L72 162"/>
+                    </g>
+
+                    <!-- Orbiting Three-Tomoe Chakra Sparks -->
+                    <g class="ring-spin-fast">
+                        <circle cx="130" cy="64" r="4.5" fill="#00d4ff"/>
+                        <circle cx="187" cy="163" r="4.5" fill="#ffbe0b"/>
+                        <circle cx="73" cy="163" r="4.5" fill="#ff595e"/>
+                    </g>
+                </svg>
+                <div class="logo-shockwave"></div>
+            </div>
+
+            <p class="splash-jp">忍 • 三目並べ • 決闘</p>
+            <h1 class="splash-title">SHINOBI DUEL</h1>
+            <p class="splash-sub">Awaken Your Chakra & Claim The Scroll</p>
+
+            <div class="chakra-loader" aria-hidden="true">
+                <div id="splash-progress" class="chakra-fill"></div>
+            </div>
+
+            <button id="enter-btn" class="shinobi-btn primary-btn" type="button">
+                ENTER ARENA • 入場
+            </button>
+        </div>
+    </section>
+
+    <!-- 2. Player Names Registration Screen -->
+    <section id="setup-screen" class="overlay-screen hide" aria-label="Enter Player Names">
+        <div class="glass-card setup-card">
+            <div class="setup-header">
+                <svg class="mini-crest" viewBox="0 0 80 80" aria-hidden="true">
+                    <circle cx="40" cy="40" r="34" fill="#120c1c" stroke="url(#logo-gold-grad)" stroke-width="3"/>
+                    <path d="M40 40 m -3 0 a 3 3 0 1 0 6 0 a 9 9 0 1 0 -18 0 a 16 16 0 1 0 32 0 c 0 -9 -4 -16 -9 -20 l 14 -6 l -8 16" fill="none" stroke="url(#logo-gold-grad)" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+                <p class="jp-eyebrow">選手登録</p>
+                <h2>Enter Shinobi Names</h2>
+            </div>
+
+            <form id="player-form" autocomplete="off">
+                <div class="player-inputs-grid">
+                    <div class="input-panel panel-o">
+                        <div class="panel-badge badge-o">
+                            <svg viewBox="0 0 48 48" aria-hidden="true">
+                                <circle cx="24" cy="24" r="16" fill="none" stroke="url(#grad-rasengan)" stroke-width="5"/>
+                                <path d="M24 12 A12 12 0 0 1 36 24" fill="none" stroke="#ffbe0b" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                            <span>Player 1 • O</span>
+                        </div>
+                        <label for="player1-input" class="sr-only">Player 1 Name</label>
+                        <input
+                            id="player1-input"
+                            type="text"
+                            maxlength="18"
+                            placeholder="Naruto Uzumaki"
+                        >
+                        <span class="clan-tag">Wind Chakra • Rasengan</span>
+                    </div>
+
+                    <div class="vs-divider" aria-hidden="true">VS</div>
+
+                    <div class="input-panel panel-x">
+                        <div class="panel-badge badge-x">
+                            <svg viewBox="0 0 48 48" aria-hidden="true">
+                                <line x1="11" y1="11" x2="37" y2="37" stroke="url(#grad-sharingan)" stroke-width="5" stroke-linecap="round"/>
+                                <line x1="37" y1="11" x2="11" y2="37" stroke="url(#grad-sharingan)" stroke-width="5" stroke-linecap="round"/>
+                                <circle cx="24" cy="24" r="4.5" fill="#14080e" stroke="#ff6b6b" stroke-width="2"/>
+                            </svg>
+                            <span>Player 2 • X</span>
+                        </div>
+                        <label for="player2-input" class="sr-only">Player 2 Name</label>
+                        <input
+                            id="player2-input"
+                            type="text"
+                            maxlength="18"
+                            placeholder="Sasuke Uchiha"
+                        >
+                        <span class="clan-tag">Crimson Eye • Sharingan</span>
+                    </div>
+                </div>
+
+                <button id="start-btn" class="shinobi-btn primary-btn full-btn" type="submit">
+                    BEGIN BATTLE • 開始
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 3. Main Battle Arena -->
+    <main id="game-arena">
+        <header class="arena-header">
+            <div class="brand-lockup">
+                <svg class="header-logo" viewBox="0 0 64 64" aria-hidden="true">
+                    <circle cx="32" cy="32" r="28" fill="#120c1c" stroke="url(#logo-gold-grad)" stroke-width="2.5"/>
+                    <path d="M32 32 m -2.5 0 a 2.5 2.5 0 1 0 5 0 a 7.5 7.5 0 1 0 -15 0 a 13 13 0 1 0 26 0 c 0 -7 -3 -13 -8 -16 l 12 -5 l -7 13" fill="none" stroke="url(#logo-gold-grad)" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <h1>SHINOBI DUEL</h1>
+                    <p class="subtitle">三目並べ • Chakra Tic-Tac-Toe</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Live Players & Scoreboard -->
+        <section class="scoreboard" aria-label="Scoreboard">
+            <div id="p1-card" class="player-card card-o active">
+                <div class="player-mark-icon mark-icon-o">O</div>
+                <div class="player-meta">
+                    <span class="role-label">Player 1</span>
+                    <span id="p1-name-display" class="player-name">Naruto Uzumaki</span>
+                </div>
+                <span id="p1-score" class="score-value">0</span>
+            </div>
+
+            <div class="draw-card">
+                <span class="draw-label">DRAWS</span>
+                <span id="draw-score" class="score-value">0</span>
+            </div>
+
+            <div id="p2-card" class="player-card card-x">
+                <div class="player-mark-icon mark-icon-x">X</div>
+                <div class="player-meta">
+                    <span class="role-label">Player 2</span>
+                    <span id="p2-name-display" class="player-name">Sasuke Uchiha</span>
+                </div>
+                <span id="p2-score" class="score-value">0</span>
+            </div>
+        </section>
+
+        <!-- Active Turn Indicator -->
+        <div id="turn-indicator" class="turn-banner turn-o" role="status" aria-live="polite">
+            <span class="turn-dot"></span>
+            <span id="turn-name">Naruto Uzumaki</span>'s Turn
+            <span id="turn-symbol" class="turn-badge">O</span>
+        </div>
+
+        <!-- 3x3 Scroll Battle Board -->
+        <div class="container">
+            <div class="board-wrap">
+                <div class="board-corner tl"></div>
+                <div class="board-corner tr"></div>
+                <div class="board-corner bl"></div>
+                <div class="board-corner br"></div>
+
+                <div class="game">
+                    <button class="box" type="button" data-index="0" aria-label="Cell 1"></button>
+                    <button class="box" type="button" data-index="1" aria-label="Cell 2"></button>
+                    <button class="box" type="button" data-index="2" aria-label="Cell 3"></button>
+                    <button class="box" type="button" data-index="3" aria-label="Cell 4"></button>
+                    <button class="box" type="button" data-index="4" aria-label="Cell 5"></button>
+                    <button class="box" type="button" data-index="5" aria-label="Cell 6"></button>
+                    <button class="box" type="button" data-index="6" aria-label="Cell 7"></button>
+                    <button class="box" type="button" data-index="7" aria-label="Cell 8"></button>
+                    <button class="box" type="button" data-index="8" aria-label="Cell 9"></button>
+                </div>
+
+                <!-- Dynamic Katana / Chakra Winning Strike Line -->
+                <svg id="win-line-svg" class="win-line-svg" aria-hidden="true">
+                    <line id="win-line" x1="0" y1="0" x2="0" y2="0" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Bottom Action Buttons -->
+        <div class="controls">
+            <button id="reset-btn" class="shinobi-btn secondary-btn" type="button">
+                Reset Round • 再戦
+            </button>
+            <button id="replay-logo-btn" class="shinobi-btn ghost-btn" type="button">
+                Replay Intro
+            </button>
+        </div>
+    </main>
+
+    <!-- 4. Winner / Draw Announcement Scroll Modal -->
+    <div class="msg-container hide" role="dialog" aria-modal="true" aria-labelledby="msg">
+        <div id="result-card" class="glass-card result-card">
+            <div id="result-kanji" class="result-kanji">勝</div>
+            <p class="result-eyebrow" id="result-eyebrow">VICTORY • 勝利</p>
+            <p id="msg">Winner</p>
+            <p id="msg-sub" class="msg-sub">A decisive strike!</p>
+            <div class="modal-actions">
+                <button id="new-btn" class="shinobi-btn primary-btn" type="button">New Battle • 次戦</button>
+                <button id="modal-names-btn" class="shinobi-btn ghost-btn" type="button">Change Players</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
